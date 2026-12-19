@@ -4,6 +4,9 @@ Open your stream apps and sites in one click. StreamGo starts them in order,
 waits for their windows, puts OBS and Discord in a 2x2 grid, stacks the other
 windows, and tells you when everything is ready.
 
+Download: [itch.io](https://grymmest-gaming.itch.io/streamgo) or
+[GitHub Releases](https://github.com/GrymmestGaming/StreamGo/releases/tag/v1.0.0).
+
 ## Standalone StreamGo.exe (no Python needed)
 
 1. Download `StreamGo.exe` (or the Windows zip) from the Releases page.
