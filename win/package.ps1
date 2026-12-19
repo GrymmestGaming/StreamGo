@@ -28,11 +28,10 @@ $shotDir = Join-Path $releaseDir 'screenshots'
 if (Test-Path -LiteralPath $shotDir) { Remove-Item -LiteralPath $shotDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $shotDir | Out-Null
 $shots = @(
-    @('14-profile-icon-colour.png', '01-hub.png'),
-    @('15-editor-icon-colour.png', '02-editor.png'),
+    @('10-hub-texture.png', '01-hub.png'),
+    @('11-editor-texture.png', '02-editor.png'),
     @('13-editor-full-texture.png', '03-editor-texture.png'),
-    @('10-hub-texture.png', '04-hub-texture.png'),
-    @('11-editor-texture.png', '05-editor-look.png')
+    @('15-editor-icon-colour.png', '04-editor-red.png')
 )
 $srcShots = Join-Path $projDir 'screenshots'
 foreach ($pair in $shots) {
