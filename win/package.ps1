@@ -2,7 +2,8 @@
 # Run after win\build.ps1:
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\win\package.ps1
 # Keeps release\StreamGo.exe, adds README.md, README.txt, LICENSE, screenshots,
-# a clean source folder and the two zip files.
+# a clean source folder and the two zip files. Keeps source\.git when it exists;
+# the Source zip never includes the .git folder.
 
 [CmdletBinding()]
 param([string]$Version = '1.0.0')
@@ -53,10 +54,12 @@ Copy-Item -LiteralPath (Join-Path $releaseDir 'LICENSE') -Destination (Join-Path
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipWindows -CompressionLevel Optimal
 Remove-Item -LiteralPath $stage -Recurse -Force
 
-# Clean source folder and zip for GitHub.
+# Clean source folder and zip for GitHub. Keep source\.git so a rebuild does
+# not erase the local git history.
 $sourceDir = Join-Path $releaseDir 'source'
-if (Test-Path -LiteralPath $sourceDir) { Remove-Item -LiteralPath $sourceDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $sourceDir | Out-Null
+Get-ChildItem -LiteralPath $sourceDir -Force | Where-Object { $_.Name -ne '.git' } |
+    ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
 Copy-Item -LiteralPath (Join-Path $releaseDir 'README.md') -Destination (Join-Path $sourceDir 'README.md') -Force
 Copy-Item -LiteralPath (Join-Path $projDir 'LICENSE') -Destination (Join-Path $sourceDir 'LICENSE') -Force
 Copy-Item -LiteralPath (Join-Path $projDir '.gitignore') -Destination (Join-Path $sourceDir '.gitignore') -Force
@@ -77,7 +80,14 @@ Get-ChildItem -LiteralPath $sourceWin -Recurse -Directory -Filter '__pycache__' 
 
 $zipSource = Join-Path $releaseDir ("StreamGo-$Version-Source.zip")
 if (Test-Path -LiteralPath $zipSource) { Remove-Item -LiteralPath $zipSource -Force }
-Compress-Archive -Path (Join-Path $sourceDir '*') -DestinationPath $zipSource -CompressionLevel Optimal
+$stageSource = Join-Path $releaseDir '_stage_source'
+if (Test-Path -LiteralPath $stageSource) { Remove-Item -LiteralPath $stageSource -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $stageSource | Out-Null
+Get-ChildItem -LiteralPath $sourceDir -Force | Where-Object { $_.Name -ne '.git' } | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $stageSource $_.Name) -Recurse -Force
+}
+Compress-Archive -Path (Join-Path $stageSource '*') -DestinationPath $zipSource -CompressionLevel Optimal
+Remove-Item -LiteralPath $stageSource -Recurse -Force
 
 Write-Output ('Release package ready in ' + $releaseDir)
 Write-Output ('  StreamGo.exe')
