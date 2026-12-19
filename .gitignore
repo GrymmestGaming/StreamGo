@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+
+# Build output
+build-exe/
+release/StreamGo.exe
+release/*.zip
+release/source/
+
+# Local files and logs
+streamgo.log
+*.log
+myeh-day
+profile-mode
+lists/
+StreamGo Backups/
+
+# Personal and tool folders
+.cloud-attachments/
+.freebuff/
+READY-GO/
+screenshots/
+StreamGo.zip
