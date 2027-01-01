@@ -13,7 +13,7 @@ $winDir = (Resolve-Path (Split-Path -Parent $PSCommandPath)).Path
 $projDir = (Resolve-Path (Split-Path -Parent $winDir)).Path
 $releaseDir = Join-Path $projDir 'release'
 $workDir = Join-Path $projDir 'build-exe'
-$version = '1.0.0'
+$version = '1.0.1'
 
 function Find-Python {
     $cmd = Get-Command 'python.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -45,8 +45,8 @@ $versionFile = Join-Path $workDir 'version.txt'
 $versionText = @"
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 0, 0, 0),
-    prodvers=(1, 0, 0, 0),
+    filevers=(1, 0, 1, 0),
+    prodvers=(1, 0, 1, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,

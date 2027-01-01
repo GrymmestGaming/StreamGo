@@ -5,7 +5,7 @@ waits for their windows, puts OBS and Discord in a 2x2 grid, stacks the other
 windows, and tells you when everything is ready.
 
 Download: [itch.io](https://grymmest-gaming.itch.io/streamgo) or
-[GitHub Releases](https://github.com/GrymmestGaming/StreamGo/releases/tag/v1.0.0).
+[GitHub Releases](https://github.com/GrymmestGaming/StreamGo/releases/latest).
 
 ## Standalone StreamGo.exe (no Python needed)
 

@@ -6,7 +6,7 @@
 # the Source zip never includes the .git folder.
 
 [CmdletBinding()]
-param([string]$Version = '1.0.0')
+param([string]$Version = '1.0.1')
 
 $ErrorActionPreference = 'Stop'
 
