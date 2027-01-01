@@ -58,7 +58,9 @@ STEAM_EXE = "steamwebhelper.exe"
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+dwmapi = ctypes.WinDLL("dwmapi", use_last_error=True)
 HMONITOR = wintypes.HANDLE
+DWMWA_EXTENDED_FRAME_BOUNDS = 9
 
 
 class RECT(ctypes.Structure):
@@ -112,6 +114,9 @@ def _declare():
     user32.MessageBoxW.argtypes = [
         wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.UINT]
     user32.MessageBoxW.restype = ctypes.c_int
+    dwmapi.DwmGetWindowAttribute.argtypes = [
+        wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
+    dwmapi.DwmGetWindowAttribute.restype = ctypes.c_long
     kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
     kernel32.OpenProcess.restype = wintypes.HANDLE
     kernel32.QueryFullProcessImageNameW.argtypes = [
@@ -449,23 +454,48 @@ def restore_windows(exe):
     return done
 
 
+def visible_rect(hwnd):
+    """The on-screen bounds of a window, without its invisible resize borders."""
+    rect = RECT()
+    result = dwmapi.DwmGetWindowAttribute(
+        hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, ctypes.byref(rect),
+        ctypes.sizeof(rect))
+    if result != 0:
+        return window_rect(hwnd)
+    return rect.left, rect.top, rect.right, rect.bottom
+
+
+def frame_insets(hwnd):
+    """How far the invisible borders of a window reach past its visible edge."""
+    outer = window_rect(hwnd)
+    inner = visible_rect(hwnd)
+    if not outer or not inner:
+        return 0, 0, 0, 0
+    return (max(0, inner[0] - outer[0]), max(0, inner[1] - outer[1]),
+            max(0, outer[2] - inner[2]), max(0, outer[3] - inner[3]))
+
+
 def move_window(win, x, y, width, height, verify=False):
     """Place one window. Returns True when the window ends up there.
 
-    With verify, the position is read back and the move is tried again when
-    the app puts its window back on its own saved spot, as Steam does.
+    The move allows for the invisible resize borders, so the visible window
+    fills the cell exactly, with no gaps, the same as a Windows snap. With
+    verify, the position is read back and the move is tried again when the
+    app puts its window back on its own saved spot, as Steam does.
     """
     if user32.IsIconic(win.hwnd) or user32.IsZoomed(win.hwnd):
         user32.ShowWindow(win.hwnd, SW_RESTORE)
         time.sleep(0.3)
     want = (int(x), int(y), int(x + width), int(y + height))
     for _attempt in range(3 if verify else 1):
-        accepted = bool(user32.MoveWindow(win.hwnd, want[0], want[1],
-                                          int(width), int(height), True))
+        left, top, right, bottom = frame_insets(win.hwnd)
+        accepted = bool(user32.MoveWindow(
+            win.hwnd, want[0] - left, want[1] - top,
+            int(width) + left + right, int(height) + top + bottom, True))
         if not verify:
             return accepted
         time.sleep(0.4)
-        rect = window_rect(win.hwnd)
+        rect = visible_rect(win.hwnd)
         if rect and all(abs(rect[i] - want[i]) <= 2 for i in range(4)):
             return True
     return False

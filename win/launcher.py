@@ -18,6 +18,23 @@ import subprocess
 import sys
 
 
+def reset_dll_search_path():
+    """Stop child apps from using StreamGo's temporary folder.
+
+    The one-file exe points Windows library lookup at the folder it unpacks
+    into. Child processes inherit that, load DLLs from the folder, and keep
+    it locked when StreamGo exits. Then the unpack folder cannot be removed
+    and PyInstaller shows a warning. Reset it to the normal Windows path.
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        ctypes.windll.kernel32.SetDllDirectoryW(None)
+    except Exception:
+        pass
+
+
 def bootstrap():
     """Copy a downloaded StreamGo.exe into place and make shortcuts.
 
@@ -68,6 +85,7 @@ def bootstrap():
 
 
 def main():
+    reset_dll_search_path()
     args = sys.argv[1:]
     if "--engine" in args:
         args.remove("--engine")
